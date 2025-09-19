@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>مشروع الإجازة القرآنية</title>
+  <style>
+    body {
+      font-family: 'Cairo', 'Amiri', sans-serif;
+      background-color: #f9f7f2;
+      direction: rtl;
+      text-align: center;
+      padding: 20px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background-color: #fff;
+      border: 1px solid #ddd;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1, h2, h3 {
+      color: #2b4d30;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #2b4d30;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin: 10px 15px;
+      min-width: 120px;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #235c28;
+    }
+    .info-btn {
+      background-color: #3498db;
+      padding: 5px 15px;
+      font-size: 14px;
+      min-width: auto;
+    }
+    .info-btn:hover {
+      background-color: #2980b9;
+    }
+    .save-btn {
+      background-color: #27ae60;
+      padding: 5px 15px;
+      font-size: 14px;
+      min-width: auto;
+    }
+    .save-btn:hover {
+      background-color: #219653;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+    #formSuccess {
+      text-align: center;
+      font-weight: bold;
+      color: green;
+      margin-top: 15px;
+    }
+    #error {
+      color: red;
+      margin: 10px 0;
+      display: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      background-color: #e6f0db;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px;
+      text-align: right;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background-color: #2b4d30;
+      color: white;
+    }
+    .delete-btn {
+      background-color: #c0392b;
+      margin-top: 10px;
+      min-width: auto;
+      padding: 5px 15px;
+      font-size: 14px;
+    }
+    .counter {
+      background-color: #d4e6c2;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 18px;
+      color: #2b4d30;
+      font-weight: bold;
+    }
+    #studentsList > section {
+      background-color: #f0f4e7;
+      padding: 10px;
+      margin-bottom: 20px;
+    }
+    #studentsList > section h3 {
+      border-bottom: 2px solid #2b4d30;
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+      color: #2b4d30;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 500px;
+      width: 90%;
+      text-align: right;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 20px;
+      cursor: pointer;
+      color: #2b4d30;
+    }
+    #teacherSection, #studentSection, #quranForm, #studentsListSection {
+      display: none;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="welcomeSection">
+    <h1>📖 مشروع الإجازة القرآنية</h1>
+    <button id="teacherBtn">معلم</button>
+    <button id="studentBtn">طالب</button>
+  </div>
+
+  <div class="container" id="teacherSection">
+    <h1>📖 قسم المعلمين</h1>
+
+    <div id="password-section">
+      <label for="accessPassword">🔒 كلمة المرور للمعلمين:</label>
+      <input type="password" id="accessPassword" placeholder="أدخل كلمة المرور">
+      <button onclick="checkPassword()">دخول</button>
+      <p id="error">كلمة المرور غير صحيحة</p>
+    </div>
+
+    <form id="quranForm">
+      <h2>معلومات المعلم</h2>
+      <input type="text" name="teacher_name" placeholder="اسم المعلم" required />
+      <input type="text" name="teacher_phone" placeholder="رقم المعلم" required />
+      <input type="text" name="teacher_id" placeholder="رقم المعلم الجامعي" required />
+
+      <h2>معلومات الطالب</h2>
+      <input type="text" name="student_name" placeholder="اسم الطالب" required />
+      <input type="text" name="student_phone" placeholder="رقم الطالب" required />
+      <input type="text" name="student_id" placeholder="رقم الطالب الجامعي" required />
+
+      <label>هل أتم الختم؟</label>
+      <select name="completed_quran" required>
+        <option value="نعم">نعم</option>
+        <option value="لا">لا</option>
+      </select>
+
+      <label>هل اجتاز اختبار الشيخ؟</label>
+      <select name="passed_test" required>
+        <option value="نعم">نعم</option>
+        <option value="لا">لا</option>
+        <option value="لم يختبر">لم يختبر</option>
+      </select>
+
+      <textarea name="notes" placeholder="ملاحظات إضافية"></textarea>
+
+      <button type="submit">إرسال</button>
+    </form>
+
+    <div id="formSuccess">✅ تم إرسال البيانات بنجاح!</div>
+
+    <div id="counters" class="counter" style="display:none;"></div>
+
+    <h2>قائمة الطلاب</h2>
+    <div id="studentsListSection">
+      <div id="studentsList"></div>
+    </div>
+
+    <button onclick="logoutTeacher()" style="background-color: #c0392b; margin-top:20px;">تسجيل خروج</button>
+  </div>
+
+  <div class="container" id="studentSection">
+    <h1>📖 قسم الطلاب</h1>
+    <h2>قائمة الطلاب ومعلميهم</h2>
+    <div id="studentsListForStudents"></div>
+    <button onclick="backToWelcome()" style="background-color: #c0392b; margin-top:20px;">عودة</button>
+  </div>
+
+  <div id="studentModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <div id="modalContent"></div>
+      <form id="editForm">
+        <label>هل أتم الختم؟</label>
+        <select id="editCompletedQuran" name="completed_quran">
+          <option value="نعم">نعم</option>
+          <option value="لا">لا</option>
+        </select>
+        <label>هل اجتاز اختبار الشيخ؟</label>
+        <select id="editPassedTest" name="passed_test">
+          <option value="نعم">نعم</option>
+          <option value="لا">لا</option>
+          <option value="لم يختبر">لم يختبر</option>
+        </select>
+        <button type="submit" class="save-btn">حفظ التغييرات</button>
+      </form>
+      <button class="delete-btn" id="modalDeleteBtn">حذف</button>
+    </div>
+  </div>
+
+  <script>
+    let students = JSON.parse(localStorage.getItem('studentsData')) || [];
+
+    const welcomeSection = document.getElementById('welcomeSection');
+    const teacherSection = document.getElementById('teacherSection');
+    const studentSection = document.getElementById('studentSection');
+    const passwordSection = document.getElementById('password-section');
+    const quranForm = document.getElementById('quranForm');
+    const errorEl = document.getElementById('error');
+    const formSuccess = document.getElementById('formSuccess');
+    const studentsList = document.getElementById('studentsList');
+    const studentsListForStudents = document.getElementById('studentsListForStudents');
+    const studentsListSection = document.getElementById('studentsListSection');
+    const countersDiv = document.getElementById('counters');
+    const studentModal = document.getElementById('studentModal');
+    const modalContent = document.getElementById('modalContent');
+    const modalDeleteBtn = document.getElementById('modalDeleteBtn');
+    const editForm = document.getElementById('editForm');
+
+    errorEl.style.display = 'none';
+    formSuccess.style.display = 'none';
+    studentsListSection.style.display = 'none';
+
+    const PASSWORD = "123456";
+
+    document.getElementById('teacherBtn').addEventListener('click', () => {
+      welcomeSection.style.display = 'none';
+      teacherSection.style.display = 'block';
+      passwordSection.style.display = 'block';
+      quranForm.style.display = 'none';
+      formSuccess.style.display = 'none';
+      errorEl.style.display = 'none';
+      studentsListSection.style.display = 'none';
+      countersDiv.style.display = 'none';
+    });
+
+    document.getElementById('studentBtn').addEventListener('click', () => {
+      welcomeSection.style.display = 'none';
+      studentSection.style.display = 'block';
+      displayStudentsForStudents();
+    });
+
+    function checkPassword() {
+      const input = document.getElementById("accessPassword").value.trim();
+      if (input === PASSWORD) {
+        passwordSection.style.display = 'none';
+        quranForm.style.display = 'block';
+        formSuccess.style.display = 'none';
+        errorEl.style.display = 'none';
+        displayStudents();
+        countersDiv.style.display = 'block';
+      } else {
+        errorEl.style.display = 'block';
+      }
+    }
+
+    quranForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formData = new FormData(quranForm);
+      const entry = {};
+      formData.forEach((value, key) => {
+        entry[key] = value.trim();
+      });
+      students.push(entry);
+      localStorage.setItem('studentsData', JSON.stringify(students));
+      formSuccess.style.display = 'block';
+      quranForm.reset();
+      displayStudents();
+    });
+
+    function deleteStudent(index) {
+      if (confirm('هل أنت متأكد من حذف هذا الطالب؟')) {
+        students.splice(index, 1);
+        localStorage.setItem('studentsData', JSON.stringify(students));
+        displayStudents();
+        closeModal();
+      }
+    }
+
+    let currentStudentIndex = null;
+
+    function showModal(student, index) {
+      currentStudentIndex = index;
+      modalContent.innerHTML = `
+        <p><strong>اسم الطالب:</strong> ${student.student_name}</p>
+        <p><strong>رقم الطالب:</strong> ${student.student_phone}</p>
+        <p><strong>رقم الطالب الجامعي:</strong> ${student.student_id}</p>
+        <p><strong>اسم المعلم:</strong> ${student.teacher_name}</p>
+        <p><strong>رقم المعلم:</strong> ${student.teacher_phone}</p>
+        <p><strong>رقم المعلم الجامعي:</strong> ${student.teacher_id}</p>
+        <p><strong>ملاحظات:</strong> ${student.notes || 'لا توجد'}</p>
+      `;
+      document.getElementById('editCompletedQuran').value = student.completed_quran;
+      document.getElementById('editPassedTest').value = student.passed_test;
+      modalDeleteBtn.onclick = () => deleteStudent(index);
+      studentModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      studentModal.style.display = 'none';
+      currentStudentIndex = null;
+    }
+
+    function saveChanges(index, completedQuran, passedTest) {
+      if (index !== null) {
+        students[index].completed_quran = completedQuran;
+        students[index].passed_test = passedTest;
+        localStorage.setItem('studentsData', JSON.stringify(students));
+        displayStudents();
+        closeModal();
+      }
+    }
+
+    editForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const completedQuran = document.getElementById('editCompletedQuran').value;
+      const passedTest = document.getElementById('editPassedTest').value;
+      saveChanges(currentStudentIndex, completedQuran, passedTest);
+    });
+
+    window.onclick = function(event) {
+      if (event.target == studentModal) {
+        closeModal();
+      }
+    }
+
+    function displayStudents() {
+      countersDiv.style.display = 'block';
+      if (students.length === 0) {
+        studentsList.innerHTML = "<p>لا توجد بيانات حالياً.</p>";
+        studentsListSection.style.display = 'block';
+        countersDiv.innerHTML = 'لا توجد بيانات للعرض';
+        return;
+      }
+      studentsListSection.style.display = 'block';
+
+      const group1 = []; // لم يختم
+      const group2 = []; // لم يجتاز
+      const group3 = []; // الطلاب المجازين
+
+      students.forEach((student, index) => {
+        if (student.completed_quran === "لا") {
+          group1.push({ student, index });
+        } else if (student.completed_quran === "نعم" && student.passed_test === "لا") {
+          group2.push({ student, index });
+        } else if (student.passed_test === "نعم") {
+          group3.push({ student, index });
+        } else {
+          group1.push({ student, index });
+        }
+      });
+
+      const total = students.length;
+      const countGroup1 = group1.length;
+      const countGroup2 = group2.length;
+      const countGroup3 = group3.length;
+
+      countersDiv.innerHTML = `
+        المجموع: ${total} &nbsp;&nbsp; | &nbsp;&nbsp;
+        لم يختم: ${countGroup1} &nbsp;&nbsp; | &nbsp;&nbsp;
+        لم يجتاز: ${countGroup2} &nbsp;&nbsp; | &nbsp;&nbsp;
+        الطلاب المجازين: ${countGroup3}
+      `;
+
+      studentsList.innerHTML = "";
+
+      function createGroupTable(title, groupArr) {
+        const section = document.createElement('section');
+        const header = document.createElement('h3');
+        header.textContent = title;
+        section.appendChild(header);
+
+        if (groupArr.length === 0) {
+          const p = document.createElement('p');
+          p.textContent = 'لا توجد بيانات.';
+          section.appendChild(p);
+        } else {
+          const table = document.createElement('table');
+          table.innerHTML = `
+            <tr>
+              <th>اسم الطالب</th>
+              <th>رقم الطالب</th>
+              <th>اسم المعلم</th>
+              <th>رقم المعلم</th>
+              <th>معلومات اضافية</th>
+            </tr>
+          `;
+          groupArr.forEach(studentObj => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>${studentObj.student.student_name}</td>
+              <td>${studentObj.student.student_phone}</td>
+              <td>${studentObj.student.teacher_name}</td>
+              <td>${studentObj.student.teacher_phone}</td>
+              <td><button class="info-btn" onclick="showModal(students[${studentObj.index}], ${studentObj.index})">معلومات اضافية</button></td>
+            `;
+            table.appendChild(row);
+          });
+          section.appendChild(table);
+        }
+        return section;
+      }
+
+      studentsList.appendChild(createGroupTable('لم يختم', group1));
+      studentsList.appendChild(createGroupTable('لم يجتاز', group2));
+      studentsList.appendChild(createGroupTable('الطلاب المجازين', group3));
+    }
+
+    function displayStudentsForStudents() {
+      if (students.length === 0) {
+        studentsListForStudents.innerHTML = "<p>لا توجد بيانات حالياً.</p>";
+        return;
+      }
+      studentsListForStudents.innerHTML = "";
+      students.forEach((student) => {
+        const div = document.createElement('div');
+        div.style = "background:#d4e6c2; border-radius:8px; padding:10px; margin-bottom:10px; text-align:right; font-size:14px;";
+        div.innerHTML = `
+          <p><strong>اسم الطالب:</strong> ${student.student_name}</p>
+          <p><strong>اسم المعلم:</strong> ${student.teacher_name}</p>
+        `;
+        studentsListForStudents.appendChild(div);
+      });
+    }
+
+    function logoutTeacher() {
+      teacherSection.style.display = 'none';
+      welcomeSection.style.display = 'block';
+      quranForm.reset();
+      formSuccess.style.display = 'none';
+      errorEl.style.display = 'none';
+      studentsListSection.style.display = 'none';
+      passwordSection.style.display = 'block';
+      countersDiv.style.display = 'none';
+      document.getElementById("accessPassword").value = "";
+    }
+
+    function backToWelcome() {
+      studentSection.style.display = 'none';
+      welcomeSection.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
