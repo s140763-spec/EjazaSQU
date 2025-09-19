@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>مشروع الإجازة القرآنية</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"></script>
   <style>
     body {
       font-family: 'Cairo', 'Amiri', sans-serif;
@@ -13,7 +15,7 @@
       padding: 20px;
     }
     .container {
-      max-width: 700px;
+      max-width: 900px;
       margin: auto;
       background-color: #fff;
       border: 1px solid #ddd;
@@ -40,14 +42,22 @@
     button:hover {
       background-color: #235c28;
     }
-    .info-btn {
-      background-color: #3498db;
+    .edit-btn, .delete-btn {
       padding: 5px 15px;
       font-size: 14px;
       min-width: auto;
     }
-    .info-btn:hover {
+    .edit-btn {
+      background-color: #3498db;
+    }
+    .edit-btn:hover {
       background-color: #2980b9;
+    }
+    .delete-btn {
+      background-color: #c0392b;
+    }
+    .delete-btn:hover {
+      background-color: #a93226;
     }
     .save-btn {
       background-color: #27ae60;
@@ -95,13 +105,6 @@
       background-color: #2b4d30;
       color: white;
     }
-    .delete-btn {
-      background-color: #c0392b;
-      margin-top: 10px;
-      min-width: auto;
-      padding: 5px 15px;
-      font-size: 14px;
-    }
     .counter {
       background-color: #d4e6c2;
       border-radius: 8px;
@@ -138,7 +141,7 @@
       background-color: #fff;
       padding: 20px;
       border-radius: 8px;
-      max-width: 500px;
+      max-width: 600px;
       width: 90%;
       text-align: right;
       position: relative;
@@ -151,7 +154,8 @@
       cursor: pointer;
       color: #2b4d30;
     }
-    #teacherSection, #studentSection, #quranForm, #studentsListSection {
+    #teacherSection, #studentSection, #quranForm, #studentsListSection,
+    #courseFields, #recitationFields {
       display: none;
       margin-top: 20px;
     }
@@ -176,30 +180,39 @@
     </div>
 
     <form id="quranForm">
-      <h2>معلومات المعلم</h2>
-      <input type="text" name="teacher_name" placeholder="اسم المعلم" required />
-      <input type="text" name="teacher_phone" placeholder="رقم المعلم" required />
-      <input type="text" name="teacher_id" placeholder="رقم المعلم الجامعي" required />
-
-      <h2>معلومات الطالب</h2>
-      <input type="text" name="student_name" placeholder="اسم الطالب" required />
-      <input type="text" name="student_phone" placeholder="رقم الطالب" required />
-      <input type="text" name="student_id" placeholder="رقم الطالب الجامعي" required />
-
-      <label>هل أتم الختم؟</label>
-      <select name="completed_quran" required>
-        <option value="نعم">نعم</option>
-        <option value="لا">لا</option>
+      <h2>تسجيل طالب</h2>
+      <label>نوع التسجيل</label>
+      <select name="registration_type" id="registrationType" required>
+        <option value="">اختر نوع التسجيل</option>
+        <option value="دورات تعليمية">تسجيل طالب في مرحلة الدورات التعليمية</option>
+        <option value="إقراء">تسجيل طالب في مرحلة الإقراء</option>
       </select>
 
-      <label>هل اجتاز اختبار الشيخ؟</label>
-      <select name="passed_test" required>
-        <option value="نعم">نعم</option>
-        <option value="لا">لا</option>
-        <option value="لم يختبر">لم يختبر</option>
-      </select>
+      <div id="courseFields">
+        <h2>معلومات الطالب</h2>
+        <input type="text" name="student_name" placeholder="اسم الطالب" />
+        <input type="text" name="student_phone" placeholder="رقم الطالب" />
+        <input type="text" name="student_id" placeholder="رقم الطالب الجامعي" />
+        <label>المرحلة</label>
+        <select name="course_level">
+          <option value="تمهيدية">تمهيدية</option>
+          <option value="متقدمة">متقدمة</option>
+        </select>
+      </div>
 
-      <textarea name="notes" placeholder="ملاحظات إضافية"></textarea>
+      <div id="recitationFields">
+        <h2>معلومات الطالب والمعلم</h2>
+        <input type="text" name="student_name_recitation" placeholder="اسم الطالب" />
+        <input type="text" name="student_phone_recitation" placeholder="رقم الطالب" />
+        <input type="text" name="teacher_name" placeholder="اسم المعلم" />
+        <input type="text" name="teacher_phone" placeholder="رقم المعلم" />
+        <label>حالة الإقراء</label>
+        <select name="reading_status">
+          <option value="لم يختم">لم يختم</option>
+          <option value="لم يجتاز">لم يجتاز</option>
+          <option value="مجاز">مجاز</option>
+        </select>
+      </div>
 
       <button type="submit">إرسال</button>
     </form>
@@ -228,25 +241,44 @@
       <span class="close-btn" onclick="closeModal()">&times;</span>
       <div id="modalContent"></div>
       <form id="editForm">
-        <label>هل أتم الختم؟</label>
-        <select id="editCompletedQuran" name="completed_quran">
-          <option value="نعم">نعم</option>
-          <option value="لا">لا</option>
+        <input type="text" id="editStudentName" name="student_name" placeholder="اسم الطالب" />
+        <input type="text" id="editStudentPhone" name="student_phone" placeholder="رقم الطالب" />
+        <input type="text" id="editStudentId" name="student_id" placeholder="رقم الطالب الجامعي" />
+        <input type="text" id="editTeacherName" name="teacher_name" placeholder="اسم المعلم" />
+        <input type="text" id="editTeacherPhone" name="teacher_phone" placeholder="رقم المعلم" />
+        <label>المرحلة (للدورات التعليمية)</label>
+        <select id="editCourseLevel" name="course_level">
+          <option value="تمهيدية">تمهيدية</option>
+          <option value="متقدمة">متقدمة</option>
         </select>
-        <label>هل اجتاز اختبار الشيخ؟</label>
-        <select id="editPassedTest" name="passed_test">
-          <option value="نعم">نعم</option>
-          <option value="لا">لا</option>
-          <option value="لم يختبر">لم يختبر</option>
+        <label>حالة الإقراء (للإقراء)</label>
+        <select id="editReadingStatus" name="reading_status">
+          <option value="لم يختم">لم يختم</option>
+          <option value="لم يجتاز">لم يجتاز</option>
+          <option value="مجاز">مجاز</option>
         </select>
         <button type="submit" class="save-btn">حفظ التغييرات</button>
       </form>
-      <button class="delete-btn" id="modalDeleteBtn">حذف</button>
     </div>
   </div>
 
   <script>
-    let students = JSON.parse(localStorage.getItem('studentsData')) || [];
+    // Initialize Firebase
+    const firebaseConfig = {
+      // Replace with your Firebase config from the Firebase Console
+      apiKey: "your-api-key",
+      authDomain: "your-project-id.firebaseapp.com",
+      projectId: "your-project-id",
+      storageBucket: "your-project-id.appspot.com",
+      messagingSenderId: "your-sender-id",
+      appId: "your-app-id"
+    };
+
+    // Initialize Firebase app and Firestore
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let students = [];
 
     const welcomeSection = document.getElementById('welcomeSection');
     const teacherSection = document.getElementById('teacherSection');
@@ -261,14 +293,36 @@
     const countersDiv = document.getElementById('counters');
     const studentModal = document.getElementById('studentModal');
     const modalContent = document.getElementById('modalContent');
-    const modalDeleteBtn = document.getElementById('modalDeleteBtn');
     const editForm = document.getElementById('editForm');
+    const registrationType = document.getElementById('registrationType');
+    const courseFields = document.getElementById('courseFields');
+    const recitationFields = document.getElementById('recitationFields');
 
     errorEl.style.display = 'none';
     formSuccess.style.display = 'none';
     studentsListSection.style.display = 'none';
+    courseFields.style.display = 'none';
+    recitationFields.style.display = 'none';
 
     const PASSWORD = "123456";
+
+    // Dynamic form fields based on registration type
+    registrationType.addEventListener('change', () => {
+      if (registrationType.value === 'دورات تعليمية') {
+        courseFields.style.display = 'block';
+        recitationFields.style.display = 'none';
+        courseFields.querySelectorAll('input, select').forEach(el => el.required = true);
+        recitationFields.querySelectorAll('input, select').forEach(el => el.required = false);
+      } else if (registrationType.value === 'إقراء') {
+        courseFields.style.display = 'none';
+        recitationFields.style.display = 'block';
+        courseFields.querySelectorAll('input, select').forEach(el => el.required = false);
+        recitationFields.querySelectorAll('input, select').forEach(el => el.required = true);
+      } else {
+        courseFields.style.display = 'none';
+        recitationFields.style.display = 'none';
+      }
+    });
 
     document.getElementById('teacherBtn').addEventListener('click', () => {
       welcomeSection.style.display = 'none';
@@ -294,75 +348,139 @@
         quranForm.style.display = 'block';
         formSuccess.style.display = 'none';
         errorEl.style.display = 'none';
-        displayStudents();
+        fetchStudents();
         countersDiv.style.display = 'block';
       } else {
         errorEl.style.display = 'block';
       }
     }
 
-    quranForm.addEventListener('submit', (e) => {
+    // Fetch students from Firestore
+    async function fetchStudents() {
+      students = [];
+      const snapshot = await db.collection('students').get();
+      snapshot.forEach(doc => {
+        students.push({ id: doc.id, ...doc.data() });
+      });
+      displayStudents();
+    }
+
+    quranForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const formData = new FormData(quranForm);
       const entry = {};
       formData.forEach((value, key) => {
-        entry[key] = value.trim();
+        if (value.trim()) entry[key] = value.trim();
       });
-      students.push(entry);
-      localStorage.setItem('studentsData', JSON.stringify(students));
+
+      if (entry.registration_type === 'دورات تعليمية') {
+        entry.student_name = entry.student_name || '';
+        entry.student_phone = entry.student_phone || '';
+        entry.student_id = entry.student_id || '';
+        entry.course_level = entry.course_level || '';
+        entry.teacher_name = '';
+        entry.teacher_phone = '';
+        entry.reading_status = '';
+      } else if (entry.registration_type === 'إقراء') {
+        entry.student_name = entry.student_name_recitation || '';
+        entry.student_phone = entry.student_phone_recitation || '';
+        entry.teacher_name = entry.teacher_name || '';
+        entry.teacher_phone = entry.teacher_phone || '';
+        entry.reading_status = entry.reading_status || '';
+        entry.student_id = '';
+        entry.course_level = '';
+        delete entry.student_name_recitation;
+        delete entry.student_phone_recitation;
+      }
+
+      // Save to Firestore
+      await db.collection('students').add(entry);
       formSuccess.style.display = 'block';
       quranForm.reset();
-      displayStudents();
+      registrationType.value = '';
+      courseFields.style.display = 'none';
+      recitationFields.style.display = 'none';
+      fetchStudents();
     });
 
-    function deleteStudent(index) {
+    async function deleteStudent(id, index) {
       if (confirm('هل أنت متأكد من حذف هذا الطالب؟')) {
+        await db.collection('students').doc(id).delete();
         students.splice(index, 1);
-        localStorage.setItem('studentsData', JSON.stringify(students));
         displayStudents();
         closeModal();
       }
     }
 
     let currentStudentIndex = null;
+    let currentStudentId = null;
 
     function showModal(student, index) {
       currentStudentIndex = index;
+      currentStudentId = student.id;
       modalContent.innerHTML = `
+        <p><strong>نوع التسجيل:</strong> ${student.registration_type || 'غير محدد'}</p>
         <p><strong>اسم الطالب:</strong> ${student.student_name}</p>
         <p><strong>رقم الطالب:</strong> ${student.student_phone}</p>
-        <p><strong>رقم الطالب الجامعي:</strong> ${student.student_id}</p>
-        <p><strong>اسم المعلم:</strong> ${student.teacher_name}</p>
-        <p><strong>رقم المعلم:</strong> ${student.teacher_phone}</p>
-        <p><strong>رقم المعلم الجامعي:</strong> ${student.teacher_id}</p>
-        <p><strong>ملاحظات:</strong> ${student.notes || 'لا توجد'}</p>
+        ${student.registration_type === 'دورات تعليمية' ? <p><strong>رقم الطالب الجامعي:</strong> ${student.student_id}</p> : ''}
+        ${student.registration_type === 'دورات تعليمية' ? <p><strong>المرحلة:</strong> ${student.course_level}</p> : ''}
+        ${student.registration_type === 'إقراء' ? `
+          <p><strong>اسم المعلم:</strong> ${student.teacher_name}</p>
+          <p><strong>رقم المعلم:</strong> ${student.teacher_phone}</p>
+          <p><strong>حالة الإقراء:</strong> ${student.reading_status}</p>
+        ` : ''}
       `;
-      document.getElementById('editCompletedQuran').value = student.completed_quran;
-      document.getElementById('editPassedTest').value = student.passed_test;
-      modalDeleteBtn.onclick = () => deleteStudent(index);
+      document.getElementById('editStudentName').value = student.student_name;
+      document.getElementById('editStudentPhone').value = student.student_phone;
+      document.getElementById('editStudentId').value = student.student_id || '';
+      document.getElementById('editTeacherName').value = student.teacher_name || '';
+      document.getElementById('editTeacherPhone').value = student.teacher_phone || '';
+      document.getElementById('editCourseLevel').value = student.course_level || '';
+      document.getElementById('editReadingStatus').value = student.reading_status || '';
+
+      document.getElementById('editStudentId').style.display = student.registration_type === 'دورات تعليمية' ? 'block' : 'none';
+      document.getElementById('editTeacherName').style.display = student.registration_type === 'إقراء' ? 'block' : 'none';
+      document.getElementById('editTeacherPhone').style.display = student.registration_type === 'إقراء' ? 'block' : 'none';
+      document.getElementById('editCourseLevel').parentElement.style.display = student.registration_type === 'دورات تعليمية' ? 'block' : 'none';
+      document.getElementById('editReadingStatus').parentElement.style.display = student.registration_type === 'إقراء' ? 'block' : 'none';
+
       studentModal.style.display = 'flex';
     }
 
     function closeModal() {
       studentModal.style.display = 'none';
       currentStudentIndex = null;
+      currentStudentId = null;
     }
 
-    function saveChanges(index, completedQuran, passedTest) {
-      if (index !== null) {
-        students[index].completed_quran = completedQuran;
-        students[index].passed_test = passedTest;
-        localStorage.setItem('studentsData', JSON.stringify(students));
-        displayStudents();
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (currentStudentIndex !== null && currentStudentId !== null) {
+        const student = students[currentStudentIndex];
+        const updatedData = {
+          student_name: document.getElementById('editStudentName').value,
+          student_phone: document.getElementById('editStudentPhone').value,
+          registration_type: student.registration_type
+        };
+
+        if (student.registration_type === 'دورات تعليمية') {
+          updatedData.student_id = document.getElementById('editStudentId').value;
+          updatedData.course_level = document.getElementById('editCourseLevel').value;
+          updatedData.teacher_name = '';
+          updatedData.teacher_phone = '';
+          updatedData.reading_status = '';
+        } else if (student.registration_type === 'إقراء') {
+          updatedData.teacher_name = document.getElementById('editTeacherName').value;
+          updatedData.teacher_phone = document.getElementById('editTeacherPhone').value;
+          updatedData.reading_status = document.getElementById('editReadingStatus').value;
+          updatedData.student_id = '';
+          updatedData.course_level = '';
+        }
+
+        await db.collection('students').doc(currentStudentId).set(updatedData);
+        fetchStudents();
         closeModal();
       }
-    }
-
-    editForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const completedQuran = document.getElementById('editCompletedQuran').value;
-      const passedTest = document.getElementById('editPassedTest').value;
-      saveChanges(currentStudentIndex, completedQuran, passedTest);
     });
 
     window.onclick = function(event) {
@@ -381,37 +499,49 @@
       }
       studentsListSection.style.display = 'block';
 
-      const group1 = []; // لم يختم
-      const group2 = []; // لم يجتاز
-      const group3 = []; // الطلاب المجازين
+      const preparatory = [];
+      const advanced = [];
+      const notCompleted = [];
+      const notPassed = [];
+      const certified = [];
 
       students.forEach((student, index) => {
-        if (student.completed_quran === "لا") {
-          group1.push({ student, index });
-        } else if (student.completed_quran === "نعم" && student.passed_test === "لا") {
-          group2.push({ student, index });
-        } else if (student.passed_test === "نعم") {
-          group3.push({ student, index });
-        } else {
-          group1.push({ student, index });
+        if (student.registration_type === 'دورات تعليمية') {
+          if (student.course_level === 'تمهيدية') {
+            preparatory.push({ student, index });
+          } else if (student.course_level === 'متقدمة') {
+            advanced.push({ student, index });
+          }
+        } else if (student.registration_type === 'إقراء') {
+          if (student.reading_status === 'لم يختم') {
+            notCompleted.push({ student, index });
+          } else if (student.reading_status === 'لم يجتاز') {
+            notPassed.push({ student, index });
+          } else if (student.reading_status === 'مجاز') {
+            certified.push({ student, index });
+          }
         }
       });
 
       const total = students.length;
-      const countGroup1 = group1.length;
-      const countGroup2 = group2.length;
-      const countGroup3 = group3.length;
+      const countPreparatory = preparatory.length;
+      const countAdvanced = advanced.length;
+      const countNotCompleted = notCompleted.length;
+      const countNotPassed = notPassed.length;
+      const countCertified = certified.length;
 
       countersDiv.innerHTML = `
         المجموع: ${total} &nbsp;&nbsp; | &nbsp;&nbsp;
-        لم يختم: ${countGroup1} &nbsp;&nbsp; | &nbsp;&nbsp;
-        لم يجتاز: ${countGroup2} &nbsp;&nbsp; | &nbsp;&nbsp;
-        الطلاب المجازين: ${countGroup3}
+        المرحلة التمهيدية: ${countPreparatory} &nbsp;&nbsp; | &nbsp;&nbsp;
+        المرحلة المتقدمة: ${countAdvanced} &nbsp;&nbsp; | &nbsp;&nbsp;
+        الإقراء (لم يختم): ${countNotCompleted} &nbsp;&nbsp; | &nbsp;&nbsp;
+        لم يجتاز: ${countNotPassed} &nbsp;&nbsp; | &nbsp;&nbsp;
+        الطلاب المجازين: ${countCertified}
       `;
 
       studentsList.innerHTML = "";
 
-      function createGroupTable(title, groupArr) {
+      function createGroupTable(title, groupArr, isCourseTable) {
         const section = document.createElement('section');
         const header = document.createElement('h3');
         header.textContent = title;
@@ -423,24 +553,48 @@
           section.appendChild(p);
         } else {
           const table = document.createElement('table');
-          table.innerHTML = `
+          table.innerHTML = isCourseTable ? `
+            <tr>
+              <th>اسم الطالب</th>
+              <th>رقم الطالب</th>
+              <th>رقم الطالب الجامعي</th>
+              <th>المرحلة</th>
+              <th>الإجراءات</th>
+            </tr>
+          ` : `
             <tr>
               <th>اسم الطالب</th>
               <th>رقم الطالب</th>
               <th>اسم المعلم</th>
               <th>رقم المعلم</th>
-              <th>معلومات اضافية</th>
+              <th>الإجراءات</th>
             </tr>
           `;
           groupArr.forEach(studentObj => {
             const row = document.createElement('tr');
-            row.innerHTML = `
-              <td>${studentObj.student.student_name}</td>
-              <td>${studentObj.student.student_phone}</td>
-              <td>${studentObj.student.teacher_name}</td>
-              <td>${studentObj.student.teacher_phone}</td>
-              <td><button class="info-btn" onclick="showModal(students[${studentObj.index}], ${studentObj.index})">معلومات اضافية</button></td>
-            `;
+            if (isCourseTable) {
+              row.innerHTML = `
+                <td>${studentObj.student.student_name}</td>
+                <td>${studentObj.student.student_phone}</td>
+                <td>${studentObj.student.student_id}</td>
+                <td>${studentObj.student.course_level}</td>
+                <td>
+                  <button class="edit-btn" onclick="showModal(students[${studentObj.index}], ${studentObj.index})">تعديل</button>
+                  <button class="delete-btn" onclick="deleteStudent('${studentObj.student.id}', ${studentObj.index})">حذف</button>
+                </td>
+              `;
+            } else {
+              row.innerHTML = `
+                <td>${studentObj.student.student_name}</td>
+                <td>${studentObj.student.student_phone}</td>
+                <td>${studentObj.student.teacher_name}</td>
+                <td>${studentObj.student.teacher_phone}</td>
+                <td>
+                  <button class="edit-btn" onclick="showModal(students[${studentObj.index}], ${studentObj.index})">تعديل</button>
+                  <button class="delete-btn" onclick="deleteStudent('${studentObj.student.id}', ${studentObj.index})">حذف</button>
+                </td>
+              `;
+            }
             table.appendChild(row);
           });
           section.appendChild(table);
@@ -448,9 +602,11 @@
         return section;
       }
 
-      studentsList.appendChild(createGroupTable('لم يختم', group1));
-      studentsList.appendChild(createGroupTable('لم يجتاز', group2));
-      studentsList.appendChild(createGroupTable('الطلاب المجازين', group3));
+      studentsList.appendChild(createGroupTable('المرحلة التمهيدية', preparatory, true));
+      studentsList.appendChild(createGroupTable('المرحلة المتقدمة', advanced, true));
+      studentsList.appendChild(createGroupTable('لم يختم', notCompleted, false));
+      studentsList.appendChild(createGroupTable('لم يجتاز', notPassed, false));
+      studentsList.appendChild(createGroupTable('الطلاب المجازين', certified, false));
     }
 
     function displayStudentsForStudents() {
@@ -464,7 +620,7 @@
         div.style = "background:#d4e6c2; border-radius:8px; padding:10px; margin-bottom:10px; text-align:right; font-size:14px;";
         div.innerHTML = `
           <p><strong>اسم الطالب:</strong> ${student.student_name}</p>
-          <p><strong>اسم المعلم:</strong> ${student.teacher_name}</p>
+          ${student.registration_type === 'دورات تعليمية' ? <p><strong>المرحلة:</strong> ${student.course_level}</p> : <p><strong>اسم المعلم:</strong> ${student.teacher_name}</p>}
         `;
         studentsListForStudents.appendChild(div);
       });
@@ -474,6 +630,9 @@
       teacherSection.style.display = 'none';
       welcomeSection.style.display = 'block';
       quranForm.reset();
+      registrationType.value = '';
+      courseFields.style.display = 'none';
+      recitationFields.style.display = 'none';
       formSuccess.style.display = 'none';
       errorEl.style.display = 'none';
       studentsListSection.style.display = 'none';
